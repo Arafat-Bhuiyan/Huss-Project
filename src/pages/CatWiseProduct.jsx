@@ -1,4 +1,5 @@
 import { useState } from "react";
+import DOMPurify from "dompurify";
 import left from "../assets/img/left-angle.png";
 import right from "../assets/img/right-angle.png";
 import { ScrollRestoration, useNavigate, useParams } from "react-router-dom";
@@ -78,7 +79,7 @@ const CatWiseProduct = () => {
 
   if (isLoading) {
     return (
-      <div className="py-6 px-4 sm:px-6 lg:px-8 xl:px-28 bg-[#FAF8F2] min-h-screen flex items-center justify-center">
+      <div className="py-6 px-4 sm:px-6 lg:px-8 xl:px-28 min-h-screen flex items-center justify-center">
         <p className="text-xl font-medium">Loading products...</p>
       </div>
     );
@@ -86,7 +87,7 @@ const CatWiseProduct = () => {
 
   if (isError) {
     return (
-      <div className="py-6 px-4 sm:px-6 lg:px-8 xl:px-28 bg-[#FAF8F2] min-h-screen flex items-center justify-center">
+      <div className="py-6 px-4 sm:px-6 lg:px-8 xl:px-28 min-h-screen flex items-center justify-center">
         <div className="text-center">
           <p className="text-xl font-medium text-red-600 mb-4">
             Failed to load products
@@ -104,7 +105,7 @@ const CatWiseProduct = () => {
 
   if (!products || products.length === 0) {
     return (
-      <div className="py-6 px-4 sm:px-6 lg:px-8 xl:px-28 bg-[#FAF8F2] min-h-screen flex items-center justify-center">
+      <div className="py-6 px-4 sm:px-6 lg:px-8 xl:px-28 min-h-screen flex items-center justify-center">
         <div className="text-center">
           <p className="text-xl font-medium mb-4">
             No products found in this category
@@ -121,7 +122,7 @@ const CatWiseProduct = () => {
   }
 
   return (
-    <div className="py-6 px-4 sm:px-6 lg:px-8 xl:px-28 bg-[#FAF8F2] min-h-screen">
+    <div className="py-6 px-4 sm:px-6 lg:px-8 xl:px-28 min-h-screen">
       <ScrollRestoration />
 
       <div className="max-w-7xl mx-auto">
@@ -141,7 +142,7 @@ const CatWiseProduct = () => {
             >
               {/* Product Image */}
               <img
-                src={getImageUrl(product.image)}
+                src={product.images[0].image}
                 alt={product.product_name}
                 className="h-48 w-full object-contain bg-gray-50 rounded-t-lg mb-4 cursor-pointer"
                 onClick={() => navigate(`/products/${product.id}/detail`)}
@@ -154,9 +155,12 @@ const CatWiseProduct = () => {
 
               {/* Product Description */}
               {product.description && (
-                <p className="text-sm text-gray-600 mb-4 px-4 line-clamp-3">
-                  {product.description}
-                </p>
+                <div
+                  className="text-sm text-gray-600 mb-4 px-4 line-clamp-3"
+                  dangerouslySetInnerHTML={{
+                    __html: DOMPurify.sanitize(product.description),
+                  }}
+                />
               )}
 
               {/* Stock Status */}

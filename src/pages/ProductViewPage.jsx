@@ -12,9 +12,13 @@ export default function ProductViewPage() {
   const { id } = useParams();
   const { data: product, isLoading, error } = useGetProductDetailsQuery(id);
   const [addReview, { isLoading: isSubmitting }] = useAddReviewMutation();
+  const specifications = product?.specifications || [];
+  const descriptionHtml =
+    product?.description?.replace(/&nbsp;/g, " ") ||
+    "<p>No description available for this product.</p>";
 
   const [showReviewBox, setShowReviewBox] = useState(false);
-  const [activeTab, setActiveTab] = useState("specifications");
+  const [activeTab, setActiveTab] = useState("description");
   const [formData, setFormData] = useState({
     review: "",
     photo: null, // file object
@@ -71,7 +75,7 @@ export default function ProductViewPage() {
 
   if (error) {
     return (
-      <div className="bg-[#fdfaf6] min-h-screen flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
           <h1 className="text-2xl font-bold text-red-500 mb-4">
             Oops! Error loading product.
@@ -85,7 +89,7 @@ export default function ProductViewPage() {
   }
 
   return (
-    <div className="bg-[#fdfaf6] text-[#1c1c1c] px-4 sm:px-6 lg:px-8 xl:px-28 py-6">
+    <div className="text-[#1c1c1c] px-4 sm:px-6 lg:px-8 xl:px-28 py-6">
       <ScrollRestoration />
       {/* Breadcrumb */}
       <div className="text-left font-medium pb-6 text-lg sm:text-xl">
@@ -97,20 +101,9 @@ export default function ProductViewPage() {
       {/* Left Main Section */}
       <div className="flex-1 justify-center w-full">
         <ProductImgDet product={product} isLoading={isLoading} />
-
         {/* Tabs */}
         <div className="mt-10 rounded-lg bg-white p-2 sm:p-3">
           <div className="flex flex-wrap gap-2 sm:gap-4">
-            <button
-              onClick={() => setActiveTab("specifications")}
-              className={`flex-1 sm:flex-none sm:w-48 h-12 rounded-lg font-bold text-sm sm:text-lg transition-colors ${
-                activeTab === "specifications"
-                  ? "bg-red-500 hover:bg-red-600 text-white"
-                  : "bg-gray-300 hover:bg-gray-400 text-black"
-              }`}
-            >
-              Specifications
-            </button>
             <button
               onClick={() => setActiveTab("description")}
               className={`flex-1 sm:flex-none sm:w-48 h-12 rounded-lg font-bold text-sm sm:text-lg transition-colors ${
@@ -120,6 +113,16 @@ export default function ProductViewPage() {
               }`}
             >
               Description
+            </button>
+            <button
+              onClick={() => setActiveTab("specifications")}
+              className={`flex-1 sm:flex-none sm:w-48 h-12 rounded-lg font-bold text-sm sm:text-lg transition-colors ${
+                activeTab === "specifications"
+                  ? "bg-red-500 hover:bg-red-600 text-white"
+                  : "bg-gray-300 hover:bg-gray-400 text-black"
+              }`}
+            >
+              Specifications
             </button>
             <button
               onClick={() => setActiveTab("reviews")}
@@ -140,32 +143,27 @@ export default function ProductViewPage() {
             <h1 className="font-semibold text-lg sm:text-xl">
               Product Specifications
             </h1>
-            <div className="flex flex-col md:flex-row gap-4 mt-4 w-full text-sm sm:text-base">
-              <div className="flex flex-col w-full md:w-1/2">
-                <div className="flex justify-between pb-2 border-b border-gray-300 mb-2">
-                  <p>Material</p>
-                  <p>Plastic</p>
-                </div>
-                <div className="flex justify-between pb-2 border-b border-gray-300 mb-2">
-                  <p>Color</p>
-                  <p>Navy</p>
-                </div>
-                <div className="flex justify-between pb-2 border-b border-gray-300 mb-2">
-                  <p>Weight</p>
-                  <p>4 KG</p>
-                </div>
+            {specifications.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 mt-4 w-full text-sm sm:text-base">
+                {specifications.map((specification) => (
+                  <div
+                    key={specification.id || specification.key}
+                    className="flex justify-between gap-4 pb-2 border-b border-gray-300 mb-2"
+                  >
+                    <p className="font-medium text-gray-700">
+                      {specification.key}
+                    </p>
+                    <p className="text-right text-gray-900">
+                      {specification.value}
+                    </p>
+                  </div>
+                ))}
               </div>
-              <div className="flex flex-col w-full md:w-1/2">
-                <div className="flex justify-between pb-2 border-b border-gray-300 mb-2">
-                  <p>Warranty</p>
-                  <p>2 Years Limited</p>
-                </div>
-                <div className="flex justify-between pb-2 border-b border-gray-300 mb-2">
-                  <p>Country of Origin</p>
-                  <p>Italy</p>
-                </div>
-              </div>
-            </div>
+            ) : (
+              <p className="mt-4 text-sm sm:text-base text-gray-600">
+                No specifications available for this product.
+              </p>
+            )}
           </div>
         )}
 
@@ -176,10 +174,12 @@ export default function ProductViewPage() {
             <h3 className="font-semibold text-lg sm:text-xl my-2">
               {product?.product_name}
             </h3>
-            <p className="text-base sm:text-lg text-gray-700 leading-relaxed">
-              {product?.description ||
-                "No description available for this product."}
-            </p>
+            <div
+              className="text-base sm:text-lg text-gray-700 leading-relaxed [&_p]:mb-3 [&_p:empty]:hidden [&_p:last-child]:mb-0 [&_strong]:font-bold [&_ol]:list-decimal [&_ol]:pl-8 [&_ol]:my-3 [&_ul]:list-disc [&_ul]:pl-8 [&_ul]:my-3 [&_li]:pl-1 [&_li]:mb-1 [&_li]:leading-relaxed"
+              dangerouslySetInnerHTML={{
+                __html: descriptionHtml,
+              }}
+            />
           </div>
         )}
 
@@ -212,7 +212,7 @@ export default function ProductViewPage() {
       {/* Review Sidebar */}
       {showReviewBox && (
         <div className="flex justify-center pt-6 lg:pt-5">
-          <div className="w-full max-w-lg bg-[#FAF8F2] p-4 rounded-lg shadow-md h-fit">
+          <div className="w-full max-w-lg p-4 rounded-lg shadow-md h-fit">
             <h3 className="text-lg font-semibold mb-3">Write a Review</h3>
 
             <p className="font-medium text-base pb-1">Your Review</p>

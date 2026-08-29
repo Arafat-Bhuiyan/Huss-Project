@@ -10,6 +10,11 @@ import {
 } from "../../redux/api/authApi";
 import { toast } from "react-toastify";
 
+const getDescriptionHtml = (description) =>
+  description
+    ? description.replace(/&nbsp;/g, " ")
+    : "No description available.";
+
 const ProductsSection = () => {
   const navigate = useNavigate();
   const searchTerm = useSelector((state) => state.product.searchTerm);
@@ -56,7 +61,9 @@ const ProductsSection = () => {
       toast.success(response.message || "Wishlist updated.");
       navigate("/wishlist");
     } catch (error) {
-      toast.error(error?.data?.message || error?.data?.detail || "Something went wrong.");
+      toast.error(
+        error?.data?.message || error?.data?.detail || "Something went wrong.",
+      );
     }
   };
 
@@ -98,7 +105,9 @@ const ProductsSection = () => {
         <div className="max-w-7xl mx-auto">
           <div className="text-center text-gray-900 mt-10 py-12">
             <p className="text-lg font-semibold">No products found.</p>
-            <p className="text-gray-600 mt-2">Try searching with different keywords.</p>
+            <p className="text-gray-600 mt-2">
+              Try searching with different keywords.
+            </p>
           </div>
         </div>
       )}
@@ -121,11 +130,8 @@ const ProductsSection = () => {
 
               {/* Image */}
               <img
-                src={
-                  product.image
-                    ? `${import.meta.env.VITE_BASE_URL_MEDIA}${product.image}`
-                    : Headphone
-                }
+                src={`
+                 ${product.images[0]?.image|| product.image}`}
                 alt={product.product_name}
                 className="w-full h-52 object-contain p-4 cursor-pointer bg-gray-100 rounded-xl "
                 onClick={() => navigate(`/products/${product.id}/detail`)}
@@ -136,9 +142,12 @@ const ProductsSection = () => {
                 <h3 className="text-base font-semibold text-gray-800 mb-1 line-clamp-1">
                   {product.product_name}
                 </h3>
-                <p className="text-sm text-gray-600 flex-grow line-clamp-2">
-                  {product?.description || "No description available."}
-                </p>
+                <div
+                  className="text-sm text-gray-600 flex-grow line-clamp-2"
+                  dangerouslySetInnerHTML={{
+                    __html: getDescriptionHtml(product?.description),
+                  }}
+                />
                 <div className="mt-4 flex items-center justify-between">
                   <span className="text-sm font-semibold text-gray-900">
                     ${product.price}
